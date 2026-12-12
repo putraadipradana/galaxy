@@ -1,4 +1,4 @@
-'use client'
+"use client"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -15,32 +15,24 @@ import Link from "next/link"
 interface OrderTableProps {
   id: string
   orderNumber: string
-  customer: CustomerProps | null
-  vehicle: VehicleProps |null
+  customer: {
+    name: string
+  } | null
+  vehicle: VehicleProps | null
   amount: string
-  status: StatusProps | null
+  status: {
+    name: string
+  } | null
   createdAt: Date
 }
 
-interface CustomerProps {
-  name: string
-}
-
-interface StatusProps {
-  name: string
-}
-
 interface VehicleProps {
-  manufacturer: ManufacturerProps 
-  series: SeriesProps
-}
-
-interface ManufacturerProps {
-  name: string
-}
-
-interface SeriesProps {
-  name: string
+  manufacturer: {
+    name: string
+  } | null
+  series: {
+    name: string
+  } | null
 }
 
 export function DataTable({ orders }: { orders: OrderTableProps[] }) {
@@ -91,7 +83,7 @@ export function DataTable({ orders }: { orders: OrderTableProps[] }) {
                   className="absolute inset-0"
                 />
                 <span className="text-muted-foreground">
-                  {format(new Date(order.createdAt), 'dd MMM, yyyy')}
+                  {format(new Date(order.createdAt), "dd MMM, yyyy")}
                 </span>
               </TableCell>
               <TableCell className="relative py-4">
@@ -113,14 +105,14 @@ export function DataTable({ orders }: { orders: OrderTableProps[] }) {
                   href={`/orders/${order.id}`}
                   className="absolute inset-0"
                 />
-                <span>{order.vehicle?.manufacturer.name}</span>
+                <span>{order.vehicle?.manufacturer?.name}</span>
               </TableCell>
               <TableCell className="relative py-4">
                 <Link
                   href={`/orders/${order.id}`}
                   className="absolute inset-0"
                 />
-                <span>{order.vehicle?.series.name}</span>
+                <span>{order.vehicle?.series?.name}</span>
               </TableCell>
               <TableCell className="relative py-4">
                 <Link

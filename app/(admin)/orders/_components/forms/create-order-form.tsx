@@ -28,7 +28,7 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 import { useRouter } from "next/navigation"
-import { createOrderFn} from "@/server/order"
+import { createOrderFn } from "@/server/order"
 import {
   Select,
   SelectContent,
@@ -42,19 +42,19 @@ interface CreateOrderFormProps {
   customers: {
     id: string
     name: string
-  }[],
+  }[]
   statuses: {
     id: string
     name: string
-  }[],
+  }[]
   vehicles: {
     id: string
     manufacturer: {
       name: string
-    }
+    } | null
     series: {
       name: string
-    }
+    } | null
   }[]
 }
 
@@ -73,7 +73,11 @@ export function generateOrderNumber(): string {
     .padStart(4, "0")}` // e.g., G20261202-1234
 }
 
-export function CreateOrderForm({ customers, statuses, vehicles }: CreateOrderFormProps) {
+export function CreateOrderForm({
+  customers,
+  statuses,
+  vehicles,
+}: CreateOrderFormProps) {
   const [open, setOpen] = React.useState(false)
   const router = useRouter()
   const isMobile = useIsMobile()
@@ -230,12 +234,19 @@ export function CreateOrderForm({ customers, statuses, vehicles }: CreateOrderFo
                         value={field.state.value}
                       >
                         <SelectTrigger className="w-45">
-                          <SelectValue placeholder="Status" className="capitalize" />
+                          <SelectValue
+                            placeholder="Status"
+                            className="capitalize"
+                          />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectGroup>
                             {statuses.map((status) => (
-                              <SelectItem key={status.id} value={status.id} className="capitalize">
+                              <SelectItem
+                                key={status.id}
+                                value={status.id}
+                                className="capitalize"
+                              >
                                 {status.name}
                               </SelectItem>
                             ))}
@@ -259,7 +270,7 @@ export function CreateOrderForm({ customers, statuses, vehicles }: CreateOrderFo
                       <FieldLabel htmlFor={field.name}>Vehicle</FieldLabel>
                       <Select
                         items={vehicles.map((vehicle) => ({
-                          label: `${vehicle.manufacturer.name} ${vehicle.series.name}`,
+                          label: `${vehicle.manufacturer?.name} ${vehicle.series?.name ?? ""}`,
                           value: vehicle.id,
                         }))}
                         onValueChange={(value) =>
@@ -273,8 +284,12 @@ export function CreateOrderForm({ customers, statuses, vehicles }: CreateOrderFo
                         <SelectContent>
                           <SelectGroup>
                             {vehicles.map((vehicle) => (
-                              <SelectItem key={vehicle.id} value={vehicle.id} className="capitalize">
-                                {`${vehicle.manufacturer.name} ${vehicle.series.name}`}
+                              <SelectItem
+                                key={vehicle.id}
+                                value={vehicle.id}
+                                className="capitalize"
+                              >
+                                {`${vehicle.manufacturer?.name} ${vehicle.series?.name}`}
                               </SelectItem>
                             ))}
                           </SelectGroup>

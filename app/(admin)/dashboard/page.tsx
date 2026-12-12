@@ -1,13 +1,19 @@
 import { Metadata } from "next"
 import { getOrdersFn } from "@/server/order"
 import { Separator } from "@/components/ui/separator"
+import { auth } from "@/lib/auth"
+import { headers } from "next/headers"
 
 export const metadata: Metadata = {
   title: "Dashboard",
-  description: "Dashboard page",
+  description: "Dashboard page#",
 }
 
 export default async function Page() {
+  const session = await auth.api.getSession({
+    headers: await headers(), // you need to pass the headers object.
+  })
+
   const orders = await getOrdersFn()
   const totalOrderAmount = orders.reduce((total, order) => {
     const amount = Number(order.amount)
@@ -15,6 +21,15 @@ export default async function Page() {
   }, 0)
 
   const now = new Date()
+  const currentHour = now.getHours()
+  const greeting =
+    currentHour < 12
+      ? "Good morning"
+      : currentHour < 18
+        ? "Good afternoon"
+        : "Good evening"
+  const displayName = session?.user.name?.trim() || "User"
+
   const currentPeriodStart = new Date(now.getFullYear(), now.getMonth(), 1)
   const previousPeriodStart = new Date(now.getFullYear(), now.getMonth() - 1, 1)
 
@@ -109,71 +124,79 @@ export default async function Page() {
       : `${averageOrderValuePercentageChange >= 0 ? "+" : ""}${averageOrderValuePercentageChange.toFixed(1)}%`
 
   return (
-    <div className="mt-8 grid gap-8 sm:grid-cols-4">
-      <div>
-        <Separator className="w-full" />
-        <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
-          Total order amount
-        </div>
-        <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
-          {formattedTotal}
-        </div>
-        <div className="mt-3 text-sm/6 sm:text-xs/6">
-          <span
-            className={`inline-flex items-center gap-x-1.5 rounded-md px-1.5 py-0.5 text-sm/5 font-medium sm:text-xs/5 forced-colors:outline ${percentageChange === null ? "text-muted-foreground" : percentageChange >= 0 ? "text-lime-700 group-data-hover:bg-lime-400/30 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15" : "bg-pink-400/15 text-pink-700 group-data-hover:bg-pink-400/25 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20"}`}
-          >
-            {formattedPercentageChange}
-          </span>
-          <span className="ml-2 text-muted-foreground">from last month</span>
-        </div>
+    <div>
+      <h1 className="text-2xl/8 font-semibold sm:text-xl/8">
+        {greeting}, {displayName}
+      </h1>
+      <div className="mt-8">
+        <h2 className="text-base/6 font-semibold sm:text-sm/6">Overview</h2>
       </div>
-      <div>
-        <Separator className="w-full" />
-        <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
-          Average order value
+      <div className="mt-4 grid gap-8 sm:grid-cols-4">
+        <div>
+          <Separator className="w-full" />
+          <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
+            Total order amount
+          </div>
+          <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
+            {formattedTotal}
+          </div>
+          <div className="mt-3 text-sm/6 sm:text-xs/6">
+            <span
+              className={`inline-flex items-center gap-x-1.5 rounded-md px-1.5 py-0.5 text-sm/5 font-medium sm:text-xs/5 forced-colors:outline ${percentageChange === null ? "text-muted-foreground" : percentageChange >= 0 ? "text-lime-700 group-data-hover:bg-lime-400/30 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15" : "bg-pink-400/15 text-pink-700 group-data-hover:bg-pink-400/25 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20"}`}
+            >
+              {formattedPercentageChange}
+            </span>
+            <span className="ml-2 text-muted-foreground">from last month</span>
+          </div>
         </div>
-        <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
-          {formattedAverageOrderValue}
+        <div>
+          <Separator className="w-full" />
+          <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
+            Average order value
+          </div>
+          <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
+            {formattedAverageOrderValue}
+          </div>
+          <div className="mt-3 text-sm/6 sm:text-xs/6">
+            <span
+              className={`inline-flex items-center gap-x-1.5 rounded-md px-1.5 py-0.5 text-sm/5 font-medium sm:text-xs/5 forced-colors:outline ${averageOrderValuePercentageChange === null ? "text-muted-foreground" : averageOrderValuePercentageChange >= 0 ? "text-lime-700 group-data-hover:bg-lime-400/30 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15" : "bg-pink-400/15 text-pink-700 group-data-hover:bg-pink-400/25 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20"}`}
+            >
+              {formattedAverageOrderValuePercentageChange}
+            </span>
+            <span className="ml-2 text-muted-foreground">from last month</span>
+          </div>
         </div>
-        <div className="mt-3 text-sm/6 sm:text-xs/6">
-          <span
-            className={`inline-flex items-center gap-x-1.5 rounded-md px-1.5 py-0.5 text-sm/5 font-medium sm:text-xs/5 forced-colors:outline ${averageOrderValuePercentageChange === null ? "text-muted-foreground" : averageOrderValuePercentageChange >= 0 ? "text-lime-700 group-data-hover:bg-lime-400/30 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15" : "bg-pink-400/15 text-pink-700 group-data-hover:bg-pink-400/25 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20"}`}
-          >
-            {formattedAverageOrderValuePercentageChange}
-          </span>
-          <span className="ml-2 text-muted-foreground">from last month</span>
+        <div>
+          <Separator className="w-full" />
+          <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
+            Total orders
+          </div>
+          <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
+            {orders.length}
+          </div>
+          <div className="mt-3 text-sm/6 sm:text-xs/6">
+            <span
+              className={`inline-flex items-center gap-x-1.5 rounded-md px-1.5 py-0.5 text-sm/5 font-medium sm:text-xs/5 forced-colors:outline ${orderCountPercentageChange === null ? "text-muted-foreground" : orderCountPercentageChange >= 0 ? "text-lime-700 group-data-hover:bg-lime-400/30 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15" : "bg-pink-400/15 text-pink-700 group-data-hover:bg-pink-400/25 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20"}`}
+            >
+              {formattedOrderCountPercentageChange}
+            </span>
+            <span className="ml-2 text-muted-foreground">from last month</span>
+          </div>
         </div>
-      </div>
-      <div>
-        <Separator className="w-full" />
-        <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
-          Total orders
-        </div>
-        <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
-          {orders.length}
-        </div>
-        <div className="mt-3 text-sm/6 sm:text-xs/6">
-          <span
-            className={`inline-flex items-center gap-x-1.5 rounded-md px-1.5 py-0.5 text-sm/5 font-medium sm:text-xs/5 forced-colors:outline ${orderCountPercentageChange === null ? "text-muted-foreground" : orderCountPercentageChange >= 0 ? "text-lime-700 group-data-hover:bg-lime-400/30 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15" : "bg-pink-400/15 text-pink-700 group-data-hover:bg-pink-400/25 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20"}`}
-          >
-            {formattedOrderCountPercentageChange}
-          </span>
-          <span className="ml-2 text-muted-foreground">from last month</span>
-        </div>
-      </div>
-      <div>
-        <Separator className="w-full" />
-        <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
-          Total revenue
-        </div>
-        <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
-          $102,552
-        </div>
-        <div className="mt-3 text-sm/6 sm:text-xs/6">
-          <span className="inline-flex items-center gap-x-1.5 rounded-md bg-pink-400/15 px-1.5 py-0.5 text-sm/5 font-medium text-pink-700 group-data-hover:bg-pink-400/25 sm:text-xs/5 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20 forced-colors:outline">
-            -2%
-          </span>
-          <span className="ml-2 text-muted-foreground">from last week</span>
+        <div>
+          <Separator className="w-full" />
+          <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
+            Total revenue
+          </div>
+          <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
+            $102,552
+          </div>
+          <div className="mt-3 text-sm/6 sm:text-xs/6">
+            <span className="inline-flex items-center gap-x-1.5 rounded-md bg-pink-400/15 px-1.5 py-0.5 text-sm/5 font-medium text-pink-700 group-data-hover:bg-pink-400/25 sm:text-xs/5 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20 forced-colors:outline">
+              -2%
+            </span>
+            <span className="ml-2 text-muted-foreground">from last week</span>
+          </div>
         </div>
       </div>
     </div>

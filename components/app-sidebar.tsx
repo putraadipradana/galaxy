@@ -18,7 +18,6 @@ import {
   HandCoins,
   Package,
   Users,
-  LayoutList,
   Truck,
 } from "lucide-react"
 import { DashboardCommandWindow } from "./dashboard-command-window"
@@ -29,8 +28,8 @@ const data = {
     email: "tooloud@example.com",
     avatar: "/avatars/shadcn.jpg",
   },
-  
-   NavMenu : [
+
+  NavMenu: [
     {
       title: "Dashboard",
       url: "/dashboard",
@@ -66,7 +65,7 @@ const data = {
       url: "/settings",
       icon: <SettingsIcon />,
     },
-  ]
+  ],
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -75,9 +74,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <div
-              className="data-[slot=sidebar-menu-button]:p-1.5 tracking-tight px-1.5 py-2 font-black text-2xl"
-            >
+            <div className="px-1.5 py-2 text-2xl font-black tracking-tight data-[slot=sidebar-menu-button]:p-1.5">
               Galaxy
               <span className="text-[#00C8B3]">.</span>
             </div>
@@ -88,8 +85,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={data.NavMenu} />
       </SidebarContent>
       <SidebarFooter>
-        <DashboardCommandWindow/>
-        <NavUser user={data.user} />
+        <DashboardCommandWindow />
+        <NavUser />
       </SidebarFooter>
     </Sidebar>
   )

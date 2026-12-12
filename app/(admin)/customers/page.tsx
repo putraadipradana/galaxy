@@ -10,11 +10,13 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const customers = await getCustomersFn()
+
   return (
     <div className="mt-6">
       <div className="space-y-10">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold">Customers
+          <h1 className="text-2xl font-semibold">
+            Customers
             <span className="text-[#00C8B3]">.</span>
           </h1>
           <CreateCustomerForm />
