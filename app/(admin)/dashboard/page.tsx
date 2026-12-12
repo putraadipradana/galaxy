@@ -1,13 +1,181 @@
 import { Metadata } from "next"
+import { getOrdersFn } from "@/server/order"
+import { Separator } from "@/components/ui/separator"
 
 export const metadata: Metadata = {
   title: "Dashboard",
   description: "Dashboard page",
 }
 
-export default function Page() {
+export default async function Page() {
+  const orders = await getOrdersFn()
+  const totalOrderAmount = orders.reduce((total, order) => {
+    const amount = Number(order.amount)
+    return total + (Number.isFinite(amount) ? amount : 0)
+  }, 0)
+
+  const now = new Date()
+  const currentPeriodStart = new Date(now.getFullYear(), now.getMonth(), 1)
+  const previousPeriodStart = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+
+  const currentPeriodAmount = orders.reduce((total, order) => {
+    const createdAt = new Date(order.createdAt)
+    if (createdAt < currentPeriodStart || createdAt > now) return total
+
+    const amount = Number(order.amount)
+    return total + (Number.isFinite(amount) ? amount : 0)
+  }, 0)
+
+  const previousPeriodAmount = orders.reduce((total, order) => {
+    const createdAt = new Date(order.createdAt)
+    if (createdAt < previousPeriodStart || createdAt >= currentPeriodStart) {
+      return total
+    }
+
+    const amount = Number(order.amount)
+    return total + (Number.isFinite(amount) ? amount : 0)
+  }, 0)
+
+  const percentageChange =
+    previousPeriodAmount === 0
+      ? null
+      : ((currentPeriodAmount - previousPeriodAmount) / previousPeriodAmount) *
+        100
+
+  const formattedTotal = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: Number.isInteger(totalOrderAmount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(totalOrderAmount)
+
+  const formattedPercentageChange =
+    percentageChange === null
+      ? "No prior-period comparison"
+      : `${percentageChange >= 0 ? "+" : ""}${percentageChange.toFixed(1)}%`
+
+  const currentPeriodOrderCount = orders.filter((order) => {
+    const createdAt = new Date(order.createdAt)
+    return createdAt >= currentPeriodStart && createdAt <= now
+  }).length
+
+  const previousPeriodOrderCount = orders.filter((order) => {
+    const createdAt = new Date(order.createdAt)
+    return createdAt >= previousPeriodStart && createdAt < currentPeriodStart
+  }).length
+
+  const orderCountPercentageChange =
+    previousPeriodOrderCount === 0
+      ? null
+      : ((currentPeriodOrderCount - previousPeriodOrderCount) /
+          previousPeriodOrderCount) *
+        100
+
+  const formattedOrderCountPercentageChange =
+    orderCountPercentageChange === null
+      ? "No prior-period comparison"
+      : `${orderCountPercentageChange >= 0 ? "+" : ""}${orderCountPercentageChange.toFixed(1)}%`
+
+  const averageOrderValue =
+    orders.length === 0 ? 0 : totalOrderAmount / orders.length
+  const currentPeriodAverageOrderValue =
+    currentPeriodOrderCount === 0
+      ? 0
+      : currentPeriodAmount / currentPeriodOrderCount
+  const previousPeriodAverageOrderValue =
+    previousPeriodOrderCount === 0
+      ? 0
+      : previousPeriodAmount / previousPeriodOrderCount
+
+  const averageOrderValuePercentageChange =
+    previousPeriodAverageOrderValue === 0
+      ? null
+      : ((currentPeriodAverageOrderValue - previousPeriodAverageOrderValue) /
+          previousPeriodAverageOrderValue) *
+        100
+
+  const formatCurrency = (amount: number) =>
+    new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+      maximumFractionDigits: 2,
+    }).format(amount)
+
+  const formattedAverageOrderValue = formatCurrency(averageOrderValue)
+  const formattedAverageOrderValuePercentageChange =
+    averageOrderValuePercentageChange === null
+      ? "No prior-period comparison"
+      : `${averageOrderValuePercentageChange >= 0 ? "+" : ""}${averageOrderValuePercentageChange.toFixed(1)}%`
+
   return (
-    <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+    <div className="mt-8 grid gap-8 sm:grid-cols-4">
+      <div>
+        <Separator className="w-full" />
+        <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
+          Total order amount
+        </div>
+        <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
+          {formattedTotal}
+        </div>
+        <div className="mt-3 text-sm/6 sm:text-xs/6">
+          <span
+            className={`inline-flex items-center gap-x-1.5 rounded-md px-1.5 py-0.5 text-sm/5 font-medium sm:text-xs/5 forced-colors:outline ${percentageChange === null ? "text-muted-foreground" : percentageChange >= 0 ? "text-lime-700 group-data-hover:bg-lime-400/30 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15" : "bg-pink-400/15 text-pink-700 group-data-hover:bg-pink-400/25 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20"}`}
+          >
+            {formattedPercentageChange}
+          </span>
+          <span className="ml-2 text-muted-foreground">from last month</span>
+        </div>
+      </div>
+      <div>
+        <Separator className="w-full" />
+        <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
+          Average order value
+        </div>
+        <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
+          {formattedAverageOrderValue}
+        </div>
+        <div className="mt-3 text-sm/6 sm:text-xs/6">
+          <span
+            className={`inline-flex items-center gap-x-1.5 rounded-md px-1.5 py-0.5 text-sm/5 font-medium sm:text-xs/5 forced-colors:outline ${averageOrderValuePercentageChange === null ? "text-muted-foreground" : averageOrderValuePercentageChange >= 0 ? "text-lime-700 group-data-hover:bg-lime-400/30 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15" : "bg-pink-400/15 text-pink-700 group-data-hover:bg-pink-400/25 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20"}`}
+          >
+            {formattedAverageOrderValuePercentageChange}
+          </span>
+          <span className="ml-2 text-muted-foreground">from last month</span>
+        </div>
+      </div>
+      <div>
+        <Separator className="w-full" />
+        <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
+          Total orders
+        </div>
+        <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
+          {orders.length}
+        </div>
+        <div className="mt-3 text-sm/6 sm:text-xs/6">
+          <span
+            className={`inline-flex items-center gap-x-1.5 rounded-md px-1.5 py-0.5 text-sm/5 font-medium sm:text-xs/5 forced-colors:outline ${orderCountPercentageChange === null ? "text-muted-foreground" : orderCountPercentageChange >= 0 ? "text-lime-700 group-data-hover:bg-lime-400/30 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15" : "bg-pink-400/15 text-pink-700 group-data-hover:bg-pink-400/25 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20"}`}
+          >
+            {formattedOrderCountPercentageChange}
+          </span>
+          <span className="ml-2 text-muted-foreground">from last month</span>
+        </div>
+      </div>
+      <div>
+        <Separator className="w-full" />
+        <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
+          Total revenue
+        </div>
+        <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
+          $102,552
+        </div>
+        <div className="mt-3 text-sm/6 sm:text-xs/6">
+          <span className="inline-flex items-center gap-x-1.5 rounded-md bg-pink-400/15 px-1.5 py-0.5 text-sm/5 font-medium text-pink-700 group-data-hover:bg-pink-400/25 sm:text-xs/5 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20 forced-colors:outline">
+            -2%
+          </span>
+          <span className="ml-2 text-muted-foreground">from last week</span>
+        </div>
+      </div>
     </div>
   )
 }
