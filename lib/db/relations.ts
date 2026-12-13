@@ -21,11 +21,25 @@ export const relations = defineRelations(schema, (r) => ({
   customer: {
     order: r.many.order(),
   },
+  product: {
+    orderItem: r.many.orderItem(),
+  },
+  orderItem: {
+    order: r.one.order({
+      from: r.orderItem.orderId,
+      to: r.order.id,
+    }),
+    product: r.one.product({
+      from: r.orderItem.productId,
+      to: r.product.id,
+    }),
+  },
   order: {
     customer: r.one.customer({
       from: r.order.customerId,
       to: r.customer.id,
     }),
+    orderItem: r.many.orderItem(),
     vehicle: r.one.vehicle({
       from: r.order.vehicleId,
       to: r.vehicle.id,

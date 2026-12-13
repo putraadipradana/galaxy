@@ -23,6 +23,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "./ui/sidebar"
+import { Spinner } from "./ui/spinner"
 
 export function DashboardCommandWindow() {
   const router = useRouter()
@@ -112,7 +113,13 @@ export function DashboardCommandWindow() {
             {query.trim() && (
               <>
                 <CommandEmpty>
-                  {loading ? "Loading..." : "No results found."}
+                  {loading ? (
+                    <div className="flex items-center justify-center">
+                      <Spinner className="size-8" />
+                    </div>
+                  ) : (
+                    "No results found."
+                  )}
                 </CommandEmpty>
                 <CommandGroup heading="Customers">
                   {customers.map((customer) => (

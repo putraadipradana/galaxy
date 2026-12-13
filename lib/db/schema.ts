@@ -2,9 +2,12 @@ import { sql } from "drizzle-orm"
 import {
   boolean,
   index,
+  integer,
+  numeric,
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   varchar,
 } from "drizzle-orm/pg-core"
 
@@ -96,30 +99,87 @@ export const customer = pgTable("customer", {
 export type InsertCustomer = typeof customer.$inferInsert
 export type Customer = typeof customer.$inferSelect
 
-export const order = pgTable("order", {
-  id: text("id")
-    .primaryKey()
-    .default(sql`gen_random_uuid()`),
-  orderNumber: varchar("order_number", { length: 255 }).notNull(),
-  customerId: varchar("customer_id", { length: 255 })
-    .notNull()
-    .references(() => customer.id, { onDelete: "cascade" }),
-  vehicleId: varchar("vehicle_id", { length: 255 })
-    .notNull()
-    .references(() => vehicle.id, { onDelete: "cascade" }),
-  statusId: varchar("status_id", { length: 255 })
-    .notNull()
-    .references(() => status.id, { onDelete: "cascade" }),
-  amount: varchar("amount", { length: 255 }).notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
-    .defaultNow()
-    .$onUpdate(() => /* @__PURE__ */ new Date())
-    .notNull(),
-})
+export const order = pgTable(
+  "order",
+  {
+    id: text("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    orderNumber: varchar("order_number", { length: 255 }).notNull(),
+    customerId: varchar("customer_id", { length: 255 })
+      .notNull()
+      .references(() => customer.id, { onDelete: "cascade" }),
+    vehicleId: varchar("vehicle_id", { length: 255 })
+      .notNull()
+      .references(() => vehicle.id, { onDelete: "cascade" }),
+    statusId: varchar("status_id", { length: 255 })
+      .notNull()
+      .references(() => status.id, { onDelete: "cascade" }),
+    amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [uniqueIndex("order_order_number_idx").on(table.orderNumber)]
+)
 
 export type InsertOrder = typeof order.$inferInsert
 export type Order = typeof order.$inferSelect
+
+export const product = pgTable(
+  "product",
+  {
+    id: text("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    name: varchar("name", { length: 255 }).notNull(),
+    sku: varchar("sku", { length: 100 }).notNull(),
+    price: numeric("price", { precision: 12, scale: 2 }).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("product_sku_idx").on(table.sku),
+    index("product_name_idx").on(table.name),
+  ]
+)
+
+export type InsertProduct = typeof product.$inferInsert
+export type Product = typeof product.$inferSelect
+
+export const orderItem = pgTable(
+  "order_item",
+  {
+    id: text("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => order.id, { onDelete: "cascade" }),
+    productId: text("product_id")
+      .notNull()
+      .references(() => product.id),
+    quantity: integer("quantity").notNull(),
+    unitPrice: numeric("unit_price", { precision: 12, scale: 2 }).notNull(),
+    lineTotal: numeric("line_total", { precision: 12, scale: 2 }).notNull(),
+  },
+  (table) => [
+    index("order_item_order_id_idx").on(table.orderId),
+    index("order_item_product_id_idx").on(table.productId),
+    uniqueIndex("order_item_order_product_idx").on(
+      table.orderId,
+      table.productId
+    ),
+  ]
+)
+
+export type InsertOrderItem = typeof orderItem.$inferInsert
+export type OrderItem = typeof orderItem.$inferSelect
 
 export const vehicle = pgTable("vehicle", {
   id: text("id")
@@ -174,4 +234,17 @@ export const status = pgTable("status", {
     .notNull(),
 })
 
-export const schema = { customer, order, user, account, session, verification }
+export const schema = {
+  customer,
+  order,
+  product,
+  orderItem,
+  vehicle,
+  manufacturer,
+  series,
+  status,
+  user,
+  account,
+  session,
+  verification,
+}
