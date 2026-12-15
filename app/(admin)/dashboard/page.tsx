@@ -3,6 +3,7 @@ import { getOrdersFn } from "@/server/order"
 import { Separator } from "@/components/ui/separator"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
+import { formatRupiah } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -57,12 +58,7 @@ export default async function Page() {
       : ((currentPeriodAmount - previousPeriodAmount) / previousPeriodAmount) *
         100
 
-  const formattedTotal = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: Number.isInteger(totalOrderAmount) ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(totalOrderAmount)
+  const formattedTotal = formatRupiah(totalOrderAmount)
 
   const formattedPercentageChange =
     percentageChange === null
@@ -109,13 +105,7 @@ export default async function Page() {
           previousPeriodAverageOrderValue) *
         100
 
-  const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-      maximumFractionDigits: 2,
-    }).format(amount)
+  const formatCurrency = (amount: number) => formatRupiah(amount)
 
   const formattedAverageOrderValue = formatCurrency(averageOrderValue)
   const formattedAverageOrderValuePercentageChange =
@@ -185,11 +175,9 @@ export default async function Page() {
         </div>
         <div>
           <Separator className="w-full" />
-          <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">
-            Total revenue
-          </div>
+          <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">Balance</div>
           <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
-            $102,552
+            {formatRupiah(102552)}
           </div>
           <div className="mt-3 text-sm/6 sm:text-xs/6">
             <span className="inline-flex items-center gap-x-1.5 rounded-md bg-pink-400/15 px-1.5 py-0.5 text-sm/5 font-medium text-pink-700 group-data-hover:bg-pink-400/25 sm:text-xs/5 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20 forced-colors:outline">

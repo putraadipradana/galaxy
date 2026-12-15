@@ -3,7 +3,6 @@ import { DataTable } from "./_components/data-table"
 import {
   getCustomersNamesFn,
   getOrdersFn,
-  getStatusesNamesFn,
   getVehiclesNamesFn,
 } from "@/server/order"
 import { CreateOrderForm } from "./_components/forms/create-order-form"
@@ -16,7 +15,6 @@ export const metadata: Metadata = {
 export default async function Page() {
   const orders = await getOrdersFn()
   const customers = await getCustomersNamesFn()
-  const statuses = await getStatusesNamesFn()
   const vehicles = await getVehiclesNamesFn()
 
   return (
@@ -26,11 +24,7 @@ export default async function Page() {
           <h1 className="text-2xl font-semibold">
             Orders<span className="text-[#00C8B3]">.</span>
           </h1>
-          <CreateOrderForm
-            customers={customers}
-            statuses={statuses}
-            vehicles={vehicles}
-          />
+          <CreateOrderForm customers={customers} vehicles={vehicles} />
         </div>
         <div>
           <DataTable orders={orders} />

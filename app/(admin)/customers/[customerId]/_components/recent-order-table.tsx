@@ -9,23 +9,21 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { CircleCheck } from "lucide-react"
+import { formatRupiah } from "@/lib/utils"
 import Link from "next/link"
 
 interface RecentOrderTableProps {
   id: string
   orderNumber: string
   customer: CustomerProps | null
-  vehicle: VehicleProps |null
-  amount: string
-  status: StatusProps | null
+  vehicle: VehicleProps | null
+  plateNumber: string
+  amount: string | null
+  isCompleted: boolean
   createdAt: Date
 }
 
 interface CustomerProps {
-  name: string
-}
-
-interface StatusProps {
   name: string
 }
 
@@ -107,7 +105,7 @@ export function RecentOrderTable({
                   href={`/orders/${order.id}`}
                   className="absolute inset-0"
                 />
-                <span>ABC-123</span>
+                <span>{order.plateNumber}</span>
               </TableCell>
               <TableCell className="relative py-4">
                 <Link
@@ -130,7 +128,7 @@ export function RecentOrderTable({
                 />
                 <Badge variant="outline">
                   <CircleCheck data-icon="inline-end" />
-                  <span>{order.status?.name}</span>
+                  <span>{order.isCompleted ? "Completed" : "Pending"}</span>
                 </Badge>
               </TableCell>
               <TableCell className="relative py-4 text-right">
@@ -138,7 +136,7 @@ export function RecentOrderTable({
                   href={`/orders/${order.id}`}
                   className="absolute inset-0"
                 />
-                <span>{order.amount}</span>
+                <span>{formatRupiah(order.amount)}</span>
               </TableCell>
             </TableRow>
           ))}

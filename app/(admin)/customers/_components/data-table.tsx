@@ -57,7 +57,9 @@ export function DataTable({ customers }: { customers: DataTableProps[] }) {
                       href={`/customers/${customer.id}`}
                       className="absolute inset-0"
                     />
-                    <span>{customer.email}</span>
+                    <span className="text-muted-foreground">
+                      {customer.email}
+                    </span>
                   </TableCell>
                   <TableCell className="relative py-4">
                     <Link

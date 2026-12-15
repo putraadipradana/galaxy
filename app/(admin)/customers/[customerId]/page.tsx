@@ -50,7 +50,9 @@ export default async function Page({ params }: { params: Params }) {
               <div className="rounded-full bg-muted p-1.5">
                 <MapPin className="size-4" strokeWidth="2" />
               </div>
-              <span className="text-sm/6 text-muted-foreground">{customer.data?.address}</span>
+              <span className="text-sm/6 text-muted-foreground">
+                {customer.data?.address}
+              </span>
             </span>
           </div>
           {customer.data && <EditCustomerForm customer={customer.data} />}
@@ -62,7 +64,7 @@ export default async function Page({ params }: { params: Params }) {
               Total revenue
             </div>
             <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
-              $102,552
+              Rp102.552
             </div>
             <div className="mt-3 text-sm/6 sm:text-xs/6">
               <span className="inline-flex items-center gap-x-1.5 rounded-md bg-lime-400/20 px-1.5 py-0.5 text-sm/5 font-medium text-lime-700 group-data-hover:bg-lime-400/30 sm:text-xs/5 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15 forced-colors:outline">
@@ -77,7 +79,7 @@ export default async function Page({ params }: { params: Params }) {
               Total revenue
             </div>
             <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
-              $102,552
+              Rp102.552
             </div>
             <div className="mt-3 text-sm/6 sm:text-xs/6">
               <span className="inline-flex items-center gap-x-1.5 rounded-md bg-lime-400/20 px-1.5 py-0.5 text-sm/5 font-medium text-lime-700 group-data-hover:bg-lime-400/30 sm:text-xs/5 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15 forced-colors:outline">
@@ -92,7 +94,7 @@ export default async function Page({ params }: { params: Params }) {
               Total revenue
             </div>
             <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
-              $102,552
+              Rp102.552
             </div>
             <div className="mt-3 text-sm/6 sm:text-xs/6">
               <span className="inline-flex items-center gap-x-1.5 rounded-md bg-pink-400/15 px-1.5 py-0.5 text-sm/5 font-medium text-pink-700 group-data-hover:bg-pink-400/25 sm:text-xs/5 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20 forced-colors:outline">

@@ -5,7 +5,7 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { z } from "zod"
 import { useForm } from "@tanstack/react-form"
-import { ListPlus } from "lucide-react"
+import { Plus } from "lucide-react"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
 import {
@@ -26,6 +26,13 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group"
+import { formatRupiah } from "@/lib/utils"
+import {
   Select,
   SelectContent,
   SelectGroup,
@@ -45,6 +52,7 @@ interface Product {
 }
 
 interface AddItemFormProps {
+  orderStatus: boolean | undefined
   orderId: string
   products: Product[]
 }
@@ -55,7 +63,11 @@ const formSchema = z.object({
   unitPrice: z.string().min(1, "Unit price is required"),
 })
 
-export function AddItemForm({ orderId, products }: AddItemFormProps) {
+export function AddItemForm({
+  orderStatus,
+  orderId,
+  products,
+}: AddItemFormProps) {
   const [open, setOpen] = React.useState(false)
   const router = useRouter()
   const isMobile = useIsMobile()
@@ -89,7 +101,7 @@ export function AddItemForm({ orderId, products }: AddItemFormProps) {
         orderId,
         productId: value.productId,
         quantity,
-        unitPrice: unitPrice.toFixed(2),
+        unitPrice: String(Math.round(unitPrice)),
       })
 
       if (response.success) {
@@ -124,8 +136,12 @@ export function AddItemForm({ orderId, products }: AddItemFormProps) {
     >
       <DrawerTrigger
         render={
-          <Button size={isMobile ? "icon-sm" : "default"} variant="outline">
-            <ListPlus />
+          <Button
+            size={isMobile ? "icon-sm" : "default"}
+            variant="outline"
+            disabled={orderStatus}
+          >
+            <Plus />
             <span className="hidden sm:inline-flex">Add Item</span>
           </Button>
         }
@@ -216,6 +232,40 @@ export function AddItemForm({ orderId, products }: AddItemFormProps) {
                   )
                 }}
               />
+              <form.Field
+                name="unitPrice"
+                children={(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <FieldLabel htmlFor={field.name}>Unit Price</FieldLabel>
+                      <InputGroup>
+                        <InputGroupAddon>
+                          <InputGroupText>Rp</InputGroupText>
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          id={field.name}
+                          name={field.name}
+                          type="number"
+                          min="0"
+                          step="1"
+                          value={field.state.value}
+                          onBlur={field.handleBlur}
+                          onChange={(event) =>
+                            field.handleChange(event.target.value)
+                          }
+                          aria-invalid={isInvalid}
+                          autoComplete="off"
+                        />
+                      </InputGroup>
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  )
+                }}
+              />
               <form.Subscribe
                 selector={(state) => [
                   state.values.quantity,
@@ -227,7 +277,7 @@ export function AddItemForm({ orderId, products }: AddItemFormProps) {
                     <div className="flex items-center justify-between border-t pt-4">
                       <span className="text-muted-foreground">Line Total</span>
                       <span className="font-semibold">
-                        {Number.isFinite(total) ? total.toFixed(2) : "0.00"}
+                        {formatRupiah(Number.isFinite(total) ? total : 0)}
                       </span>
                     </div>
                   )

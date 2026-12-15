@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/table"
 import { format } from "date-fns"
 import Link from "next/link"
+import { formatRupiah } from "@/lib/utils"
 
 interface OrderTableProps {
   id: string
@@ -19,10 +20,9 @@ interface OrderTableProps {
     name: string
   } | null
   vehicle: VehicleProps | null
-  amount: string
-  status: {
-    name: string
-  } | null
+  plateNumber: string
+  isCompleted: boolean
+  amount: string | null
   createdAt: Date
 }
 
@@ -45,7 +45,7 @@ export function DataTable({ orders }: { orders: OrderTableProps[] }) {
               Order Number
             </TableHead>
             <TableHead className="font-medium text-muted-foreground">
-              Order Date
+              Created At
             </TableHead>
             <TableHead className="font-medium text-muted-foreground">
               Customer Name
@@ -98,7 +98,7 @@ export function DataTable({ orders }: { orders: OrderTableProps[] }) {
                   href={`/orders/${order.id}`}
                   className="absolute inset-0"
                 />
-                <span>ABC-123</span>
+                <span>{order.plateNumber}</span>
               </TableCell>
               <TableCell className="relative py-4">
                 <Link
@@ -119,17 +119,20 @@ export function DataTable({ orders }: { orders: OrderTableProps[] }) {
                   href={`/orders/${order.id}`}
                   className="absolute inset-0"
                 />
-                <Badge variant="outline">
-                  {/* <CircleCheck data-icon="inline-end" /> */}
-                  <span className="capitalize">{order.status?.name}</span>
-                </Badge>
+                {order.isCompleted ? (
+                  <Badge className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                    Completed
+                  </Badge>
+                ) : (
+                  <Badge variant={"secondary"}>Uncomplete</Badge>
+                )}
               </TableCell>
               <TableCell className="relative py-4 text-right">
                 <Link
                   href={`/orders/${order.id}`}
                   className="absolute inset-0"
                 />
-                <span>{order.amount}</span>
+                <span>{formatRupiah(order.amount)}</span>
               </TableCell>
             </TableRow>
           ))}

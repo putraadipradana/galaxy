@@ -44,10 +44,6 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.order.vehicleId,
       to: r.vehicle.id,
     }),
-    status: r.one.status({
-      from: r.order.statusId,
-      to: r.status.id,
-    }),
   },
   vehicle: {
     manufacturer: r.one.manufacturer({

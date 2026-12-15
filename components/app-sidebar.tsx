@@ -14,11 +14,11 @@ import {
 } from "@/components/ui/sidebar"
 import {
   TerminalSquareIcon,
-  SettingsIcon,
-  HandCoins,
   Package,
   Users,
-  Truck,
+  File,
+  Banknote,
+  Settings,
 } from "lucide-react"
 import { DashboardCommandWindow } from "./dashboard-command-window"
 
@@ -36,14 +36,14 @@ const data = {
       icon: <TerminalSquareIcon />,
     },
     {
-      title: "Orders",
-      url: "/orders",
-      icon: <Package />,
-    },
-    {
       title: "Transactions",
       url: "/transactions",
-      icon: <HandCoins />,
+      icon: <Banknote />,
+    },
+    {
+      title: "Orders",
+      url: "/orders",
+      icon: <File />,
     },
     {
       title: "Products",
@@ -56,14 +56,9 @@ const data = {
       icon: <Users />,
     },
     {
-      title: "Vehicles",
-      url: "/vehicless",
-      icon: <Truck />,
-    },
-    {
       title: "Settings",
       url: "/settings",
-      icon: <SettingsIcon />,
+      icon: <Settings />,
     },
   ],
 }

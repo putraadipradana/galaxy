@@ -112,10 +112,9 @@ export const order = pgTable(
     vehicleId: varchar("vehicle_id", { length: 255 })
       .notNull()
       .references(() => vehicle.id, { onDelete: "cascade" }),
-    statusId: varchar("status_id", { length: 255 })
-      .notNull()
-      .references(() => status.id, { onDelete: "cascade" }),
-    amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+    plateNumber: varchar("plate_number").notNull(),
+    isCompleted: boolean("is_completed").default(false).notNull(),
+    amount: numeric("amount", { precision: 18, scale: 0 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
@@ -136,7 +135,7 @@ export const product = pgTable(
       .default(sql`gen_random_uuid()`),
     name: varchar("name", { length: 255 }).notNull(),
     sku: varchar("sku", { length: 100 }).notNull(),
-    price: numeric("price", { precision: 12, scale: 2 }).notNull(),
+    price: numeric("price", { precision: 18, scale: 0 }).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
@@ -165,8 +164,8 @@ export const orderItem = pgTable(
       .notNull()
       .references(() => product.id),
     quantity: integer("quantity").notNull(),
-    unitPrice: numeric("unit_price", { precision: 12, scale: 2 }).notNull(),
-    lineTotal: numeric("line_total", { precision: 12, scale: 2 }).notNull(),
+    unitPrice: numeric("unit_price", { precision: 18, scale: 0 }).notNull(),
+    lineTotal: numeric("line_total", { precision: 18, scale: 0 }).notNull(),
   },
   (table) => [
     index("order_item_order_id_idx").on(table.orderId),
@@ -222,18 +221,6 @@ export const series = pgTable("series", {
     .notNull(),
 })
 
-export const status = pgTable("status", {
-  id: text("id")
-    .primaryKey()
-    .default(sql`gen_random_uuid()`),
-  name: varchar("name", { length: 255 }).notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
-    .defaultNow()
-    .$onUpdate(() => /* @__PURE__ */ new Date())
-    .notNull(),
-})
-
 export const schema = {
   customer,
   order,
@@ -242,7 +229,6 @@ export const schema = {
   vehicle,
   manufacturer,
   series,
-  status,
   user,
   account,
   session,

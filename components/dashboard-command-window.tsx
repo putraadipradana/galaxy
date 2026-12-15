@@ -145,7 +145,7 @@ export function DashboardCommandWindow() {
                   {orders.map((order) => (
                     <CommandItem
                       key={order.id}
-                      value={`${order.orderNumber} ${order.customer?.name ?? ""} ${order.status?.name ?? ""} ${order.vehicle?.manufacturer?.name ?? ""} ${order.vehicle?.series?.name ?? ""}`}
+                      value={`${order.orderNumber} ${order.customer?.name ?? ""} ${order.isCompleted ? "Completed" : "Pending"} ${order.vehicle?.manufacturer?.name ?? ""} ${order.vehicle?.series?.name ?? ""}`}
                       onSelect={() => navigateTo(`/orders/${order.id}`)}
                     >
                       <PackageIcon />

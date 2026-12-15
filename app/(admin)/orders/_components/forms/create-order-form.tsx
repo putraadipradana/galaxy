@@ -15,7 +15,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
-import { PackagePlus } from "lucide-react"
+import { FilePlus } from "lucide-react"
 import { z } from "zod"
 import { useForm } from "@tanstack/react-form"
 import {
@@ -43,10 +43,6 @@ interface CreateOrderFormProps {
     id: string
     name: string
   }[]
-  statuses: {
-    id: string
-    name: string
-  }[]
   vehicles: {
     id: string
     manufacturer: {
@@ -62,22 +58,18 @@ const formSchema = z.object({
   orderNumber: z.string().min(1, "Order number is required"),
   customerId: z.string().min(1, "Customer is required"),
   vehicleId: z.string().min(1, "Vehicle is required"),
-  statusId: z.string().min(1, "Status is required"),
-  amount: z.string().min(1, "Amount is required"),
+  plateNumber: z.string().min(1, "Plate number is required"),
+  amount: z.string().min(1),
 })
 
-export function generateOrderNumber(): string {
-  const datePart = new Date().toISOString().slice(2, 8).replace(/-/g, "") // e.g., 20261202
-  return `G${datePart}-${Math.floor(Math.random() * 1000)
-    .toString()
-    .padStart(4, "0")}` // e.g., G20261202-1234
+export function generateOrderNumber(index = 1): string {
+  const now = new Date()
+  const year = String(now.getFullYear()).slice(-2)
+  const month = String(now.getMonth() + 1).padStart(2, "0")
+  return `${year}${month}${String(index).padStart(3, "0")}`
 }
 
-export function CreateOrderForm({
-  customers,
-  statuses,
-  vehicles,
-}: CreateOrderFormProps) {
+export function CreateOrderForm({ customers, vehicles }: CreateOrderFormProps) {
   const [open, setOpen] = React.useState(false)
   const router = useRouter()
   const isMobile = useIsMobile()
@@ -86,8 +78,8 @@ export function CreateOrderForm({
       orderNumber: generateOrderNumber(),
       customerId: "",
       vehicleId: "",
-      statusId: "",
-      amount: "",
+      plateNumber: "",
+      amount: "0",
     },
     validators: {
       onSubmit: formSchema,
@@ -103,7 +95,7 @@ export function CreateOrderForm({
           router.refresh()
           toast.add({
             type: "success",
-            description: `${value.orderNumber} ${response.message}`,
+            description: `${response.orderNumber} ${response.message}`,
           })
           setOpen(false)
         } else {
@@ -131,7 +123,7 @@ export function CreateOrderForm({
             size={`${isMobile ? "icon-sm" : "default"}`}
             variant="outline"
           >
-            <PackagePlus />
+            <FilePlus />
             <span className="hidden sm:inline-flex">Create Order</span>
           </Button>
         }
@@ -191,51 +183,6 @@ export function CreateOrderForm({
                 }}
               />
               <form.Field
-                name="statusId"
-                children={(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Status</FieldLabel>
-                      <Select
-                        items={statuses.map((status) => ({
-                          label: status.name,
-                          value: status.id,
-                        }))}
-                        onValueChange={(value) =>
-                          field.handleChange(value ?? "")
-                        }
-                        value={field.state.value}
-                      >
-                        <SelectTrigger className="w-45">
-                          <SelectValue
-                            placeholder="Status"
-                            className="capitalize"
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            {statuses.map((status) => (
-                              <SelectItem
-                                key={status.id}
-                                value={status.id}
-                                className="capitalize"
-                              >
-                                {status.name}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
-                    </Field>
-                  )
-                }}
-              />
-              <form.Field
                 name="vehicleId"
                 children={(field) => {
                   const isInvalid =
@@ -278,13 +225,13 @@ export function CreateOrderForm({
                 }}
               />
               <form.Field
-                name="amount"
+                name="plateNumber"
                 children={(field) => {
                   const isInvalid =
                     field.state.meta.isTouched && !field.state.meta.isValid
                   return (
                     <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Amount</FieldLabel>
+                      <FieldLabel htmlFor={field.name}>Plate Number</FieldLabel>
                       <Input
                         id={field.name}
                         name={field.name}

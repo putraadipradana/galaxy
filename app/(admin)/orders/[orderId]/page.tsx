@@ -1,29 +1,62 @@
 import { Button } from "@/components/ui/button"
-import { getOrderByIdFn, getProductsFn } from "@/server/order"
+import { getOrderByIdFn } from "@/server/order"
 import { format } from "date-fns"
-import { Banknote, Calendar, PackagePen, ReceiptText, User } from "lucide-react"
+import {
+  Banknote,
+  Calendar,
+  FilePen,
+  MoreHorizontalIcon,
+  ReceiptText,
+  User,
+} from "lucide-react"
 import Link from "next/link"
 import { AddItemForm } from "../_components/forms/add-item-form"
+import { ButtonGroup } from "@/components/ui/button-group"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { DashboardBackBtn } from "@/components/dashboard-back-btn"
+import { DataTable } from "./_components/data-table"
+import { OrderStatusMenuItem } from "./_components/order-status-menu-item"
+import { Badge } from "@/components/ui/badge"
+import { getProductsFn } from "@/server/product"
+import { formatRupiah } from "@/lib/utils"
+import { OrderDeleteMenuItem } from "./_components/order-delete-menu-item"
 
 type Params = Promise<{
   orderId: string
 }>
+
+export async function generateMetadata({ params }: { params: Params }) {
+  const { orderId } = await params
+  const order = await getOrderByIdFn(orderId)
+
+  return {
+    title: order?.orderNumber,
+    description: `Order page for ${order?.orderNumber}`,
+  }
+}
 
 export default async function Page({ params }: { params: Params }) {
   const { orderId } = await params
   const order = await getOrderByIdFn(orderId)
   const products = await getProductsFn()
 
-  console.log(order?.orderItem)
-
   return (
     <div className="mt-6">
       <div className="w-full">
         <div className="flex items-center gap-4">
           <h1 className="text-2xl/8 font-semibold">{order?.orderNumber}</h1>
-          <span className="inline-flex items-center gap-x-1.5 rounded-md bg-lime-400/20 px-1.5 py-0.5 text-sm/5 font-medium text-lime-700 capitalize group-data-hover:bg-lime-400/30 sm:text-xs/5 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15 forced-colors:outline">
-            {order?.status?.name}
-          </span>
+          {order?.isCompleted && (
+            <Badge className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+              Completed
+            </Badge>
+          )}
         </div>
         <div className="flex items-center justify-between">
           <div className="flex flex-wrap gap-x-10 gap-y-4 pt-5 pb-3">
@@ -53,97 +86,75 @@ export default async function Page({ params }: { params: Params }) {
                 <Banknote className="size-4" strokeWidth="2" />
               </div>
               <span className="text-sm/6 text-muted-foreground">
-                {order?.amount}
+                {formatRupiah(order?.amount)}
               </span>
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <AddItemForm orderId={orderId} products={products} />
-            <Button variant={"outline"}>
-              <PackagePen />
-              Edit Order
-            </Button>
-            <Button variant={"outline"}>
-              <ReceiptText />
-              Print Invoice
-            </Button>
-          </div>
+
+          <ButtonGroup>
+            <ButtonGroup className="hidden sm:flex">
+              <DashboardBackBtn />
+            </ButtonGroup>
+            <ButtonGroup>
+              <AddItemForm
+                orderStatus={order?.isCompleted}
+                orderId={orderId}
+                products={products}
+              />
+              <Button variant={"outline"} disabled={order?.isCompleted}>
+                <FilePen />
+                Edit Order
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label="More Options"
+                    >
+                      <MoreHorizontalIcon />
+                    </Button>
+                  }
+                />
+                <DropdownMenuContent align="end" className="w-fit">
+                  <DropdownMenuGroup>
+                    <OrderStatusMenuItem
+                      orderId={orderId}
+                      isCompleted={order?.isCompleted ?? false}
+                    />
+                    <DropdownMenuItem>
+                      <ReceiptText />
+                      Print Invoice
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuGroup>
+                    {/* <DropdownMenuItem
+                      onClick={() => {
+                        if (order?.id) deleteOrderFn(order.id)
+                      }}
+                      variant="destructive"
+                    >
+                      <Trash2Icon />
+                      Delete
+                    </DropdownMenuItem> */}
+                    <OrderDeleteMenuItem orderId={order?.id} />
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </ButtonGroup>
+          </ButtonGroup>
         </div>
       </div>
-
       <div className="mt-12 hidden">
         <h2 className="text-base/7 font-semibold">Summary</h2>
       </div>
-
-      {/* <div className="mt-12">
-        <h2 className="text-base/7 font-semibold">Payment method</h2>
-        <Separator className="mt-4" />
-        <dl className="grid grid-cols-1 text-base/6 sm:grid-cols-[min(50%,--spacing(80))_auto] sm:text-sm/6">
-          <dt className="col-start-1 border-t border-zinc-950/5 pt-3 text-zinc-500 first:border-none sm:border-t sm:border-zinc-950/5 sm:py-3 dark:border-white/5 dark:text-zinc-400 sm:dark:border-white/5">
-            Transaction ID
-          </dt>
-          <dd className="pt-1 pb-3 text-zinc-950 sm:border-t sm:border-zinc-950/5 sm:py-3 sm:nth-2:border-none dark:text-white dark:sm:border-white/5">
-            ch_2HLf8DfYJ0Db7asfCC5T546TY
-          </dd>
-          <dt className="col-start-1 border-t border-zinc-950/5 pt-3 text-zinc-500 first:border-none sm:border-t sm:border-zinc-950/5 sm:py-3 dark:border-white/5 dark:text-zinc-400 sm:dark:border-white/5">
-            Card number
-          </dt>
-          <dd className="pt-1 pb-3 text-zinc-950 sm:border-t sm:border-zinc-950/5 sm:py-3 sm:nth-2:border-none dark:text-white dark:sm:border-white/5">
-            1254
-          </dd>
-          <dt className="col-start-1 border-t border-zinc-950/5 pt-3 text-zinc-500 first:border-none sm:border-t sm:border-zinc-950/5 sm:py-3 dark:border-white/5 dark:text-zinc-400 sm:dark:border-white/5">
-            Card type
-          </dt>
-          <dd className="pt-1 pb-3 text-zinc-950 sm:border-t sm:border-zinc-950/5 sm:py-3 sm:nth-2:border-none dark:text-white dark:sm:border-white/5">
-            American Express
-          </dd>
-          <dt className="col-start-1 border-t border-zinc-950/5 pt-3 text-zinc-500 first:border-none sm:border-t sm:border-zinc-950/5 sm:py-3 dark:border-white/5 dark:text-zinc-400 sm:dark:border-white/5">
-            Card expiry
-          </dt>
-          <dd className="pt-1 pb-3 text-zinc-950 sm:border-t sm:border-zinc-950/5 sm:py-3 sm:nth-2:border-none dark:text-white dark:sm:border-white/5">
-            01 / 2025
-          </dd>
-          <dt className="col-start-1 border-t border-zinc-950/5 pt-3 text-zinc-500 first:border-none sm:border-t sm:border-zinc-950/5 sm:py-3 dark:border-white/5 dark:text-zinc-400 sm:dark:border-white/5">
-            Owner
-          </dt>
-          <dd className="pt-1 pb-3 text-zinc-950 sm:border-t sm:border-zinc-950/5 sm:py-3 sm:nth-2:border-none dark:text-white dark:sm:border-white/5">
-            Leslie Alexander
-          </dd>
-          <dt className="col-start-1 border-t border-zinc-950/5 pt-3 text-zinc-500 first:border-none sm:border-t sm:border-zinc-950/5 sm:py-3 dark:border-white/5 dark:text-zinc-400 sm:dark:border-white/5">
-            Email address
-          </dt>
-          <dd className="pt-1 pb-3 text-zinc-950 sm:border-t sm:border-zinc-950/5 sm:py-3 sm:nth-2:border-none dark:text-white dark:sm:border-white/5">
-            leslie.alexander@example.com
-          </dd>
-          <dt className="col-start-1 border-t border-zinc-950/5 pt-3 text-zinc-500 first:border-none sm:border-t sm:border-zinc-950/5 sm:py-3 dark:border-white/5 dark:text-zinc-400 sm:dark:border-white/5">
-            Address
-          </dt>
-          <dd className="pt-1 pb-3 text-zinc-950 sm:border-t sm:border-zinc-950/5 sm:py-3 sm:nth-2:border-none dark:text-white dark:sm:border-white/5">
-            123 Main St. Toronto, ON
-          </dd>
-          <dt className="col-start-1 border-t border-zinc-950/5 pt-3 text-zinc-500 first:border-none sm:border-t sm:border-zinc-950/5 sm:py-3 dark:border-white/5 dark:text-zinc-400 sm:dark:border-white/5">
-            Country
-          </dt>
-          <dd className="pt-1 pb-3 text-zinc-950 sm:border-t sm:border-zinc-950/5 sm:py-3 sm:nth-2:border-none dark:text-white dark:sm:border-white/5">
-            <span className="inline-flex gap-3">Canada</span>
-          </dd>
-          <dt className="col-start-1 border-t border-zinc-950/5 pt-3 text-zinc-500 first:border-none sm:border-t sm:border-zinc-950/5 sm:py-3 dark:border-white/5 dark:text-zinc-400 sm:dark:border-white/5">
-            CVC
-          </dt>
-          <dd className="pt-1 pb-3 text-zinc-950 sm:border-t sm:border-zinc-950/5 sm:py-3 sm:nth-2:border-none dark:text-white dark:sm:border-white/5">
-            <span className="inline-flex items-center gap-x-1.5 rounded-md bg-lime-400/20 px-1.5 py-0.5 text-sm/5 font-medium text-lime-700 group-data-hover:bg-lime-400/30 sm:text-xs/5 dark:bg-lime-400/10 dark:text-lime-300 dark:group-data-hover:bg-lime-400/15 forced-colors:outline">
-              Passed successfully
-            </span>
-          </dd>
-        </dl>
-      </div> */}
-
-      <div>
-        <ul>
-          {order?.orderItem.map((item) => (
-            <li key={item.product?.sku}>{item.product?.name}</li>
-          ))}
-        </ul>
+      <div className="mt-12">
+        <h2 className="text-base/7 font-semibold">Items</h2>
+        <div className="mt-4">
+          <DataTable items={order?.orderItem ?? []} />
+        </div>
       </div>
     </div>
   )
