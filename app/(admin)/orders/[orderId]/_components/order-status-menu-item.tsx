@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
 import { FileCheck, FileX } from "lucide-react"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
@@ -18,7 +17,6 @@ export function OrderStatusMenuItem({
   isCompleted,
 }: OrderStatusMenuItemProps) {
   const [isLoading, setIsLoading] = React.useState(false)
-  const router = useRouter()
 
   const handleToggle = async () => {
     setIsLoading(true)
@@ -27,7 +25,6 @@ export function OrderStatusMenuItem({
       const response = await setOrderCompletedFn(orderId, !isCompleted)
 
       if (response.success) {
-        router.refresh()
         toast.add({
           type: "success",
           description: `Order ${response.message}`,

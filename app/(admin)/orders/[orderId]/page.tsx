@@ -52,10 +52,12 @@ export default async function Page({ params }: { params: Params }) {
       <div className="w-full">
         <div className="flex items-center gap-4">
           <h1 className="text-2xl/8 font-semibold">{order?.orderNumber}</h1>
-          {order?.isCompleted && (
+          {order?.isCompleted ? (
             <Badge className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
               Completed
             </Badge>
+          ) : (
+            <Badge variant={"secondary"}>Uncompleted</Badge>
           )}
         </div>
         <div className="flex items-center justify-between">
@@ -153,7 +155,14 @@ export default async function Page({ params }: { params: Params }) {
       <div className="mt-12">
         <h2 className="text-base/7 font-semibold">Items</h2>
         <div className="mt-4">
-          <DataTable items={order?.orderItem ?? []} />
+          <DataTable
+            key={order?.orderItem
+              .map((item) => `${item.id}:${item.quantity}:${item.lineTotal}`)
+              .join("|")}
+            orderId={orderId}
+            items={order?.orderItem ?? []}
+            isCompleted={order?.isCompleted ?? false}
+          />
         </div>
       </div>
     </div>

@@ -2,7 +2,6 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
 import { z } from "zod"
 import { useForm } from "@tanstack/react-form"
 import { Plus } from "lucide-react"
@@ -69,7 +68,6 @@ export function AddItemForm({
   products,
 }: AddItemFormProps) {
   const [open, setOpen] = React.useState(false)
-  const router = useRouter()
   const isMobile = useIsMobile()
 
   const form = useForm({
@@ -106,7 +104,6 @@ export function AddItemForm({
 
       if (response.success) {
         form.reset()
-        router.refresh()
         toast.add({
           type: "success",
           description: `Order item ${response.message}`,

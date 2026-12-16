@@ -2,8 +2,8 @@
 
 import { db } from "@/lib/db"
 import { InsertOrder, InsertOrderItem, order, orderItem } from "@/lib/db/schema"
-import { and, eq, like } from "drizzle-orm"
-import { revalidatePath } from "next/cache"
+import { and, eq, like, sql } from "drizzle-orm"
+import { revalidatePath, refresh } from "next/cache"
 
 export const generateNextOrderNumber = async () => {
   const now = new Date()
@@ -44,6 +44,10 @@ export const createOrderFn = async (orderData: InsertOrder) => {
       plateNumber: orderData.plateNumber.trim(),
       amount: "0",
     })
+
+    revalidatePath("/orders")
+    refresh()
+
     return { success: true, orderNumber, message: "created." }
   } catch (error) {
     console.error(error)
@@ -64,6 +68,7 @@ export const setOrderCompletedFn = async (
 
     revalidatePath("/orders")
     revalidatePath(`/orders/${orderId}`)
+    refresh()
 
     return {
       success: true,
@@ -107,6 +112,7 @@ export const getOrdersFn = async () => {
       },
     },
   })
+
   return response
 }
 
@@ -214,53 +220,100 @@ export const createOrderItemFn = async (
 
     const lineTotal = String(Math.round(quantity * unitPrice))
 
-    const existingItem = await db.query.orderItem.findFirst({
-      where: {
-        orderId: orderItemData.orderId,
-        productId: orderItemData.productId,
-      },
-    })
-
-    if (existingItem) {
-      const existingUnitPrice = Number(existingItem.unitPrice)
-      const updatedQuantity = existingItem.quantity + quantity
-
-      await db
-        .update(orderItem)
-        .set({
-          quantity: updatedQuantity,
-          lineTotal: String(Math.round(updatedQuantity * existingUnitPrice)),
-        })
-        .where(
-          and(
-            eq(orderItem.orderId, orderItemData.orderId),
-            eq(orderItem.productId, orderItemData.productId)
-          )
-        )
-    } else {
-      await db.insert(orderItem).values({
+    const insertItemQuery = db
+      .insert(orderItem)
+      .values({
         ...orderItemData,
         quantity,
         unitPrice: String(Math.round(unitPrice)),
         lineTotal,
       })
-    }
-
-    const items = await db.query.orderItem.findMany({
-      where: { orderId: orderItemData.orderId },
-      columns: { lineTotal: true },
-    })
-    const total = items.reduce((sum, item) => sum + Number(item.lineTotal), 0)
-
-    await db
+      .onConflictDoUpdate({
+        target: [orderItem.orderId, orderItem.productId],
+        set: {
+          quantity: sql`${orderItem.quantity} + ${quantity}`,
+          lineTotal: sql`ROUND((${orderItem.quantity} + ${quantity}) * ${orderItem.unitPrice})`,
+        },
+      })
+    const updateOrderQuery = db
       .update(order)
-      .set({ amount: String(Math.round(total)) })
+      .set({
+        amount: sql`(
+          SELECT COALESCE(SUM(${orderItem.lineTotal}), 0)
+          FROM ${orderItem}
+          WHERE ${orderItem.orderId} = ${orderItemData.orderId}
+        )`,
+      })
       .where(eq(order.id, orderItemData.orderId))
+
+    await db.batch([insertItemQuery, updateOrderQuery])
+
+    revalidatePath("/orders")
+    revalidatePath(`/orders/${orderItemData.orderId}`)
+    refresh()
 
     return { success: true, message: "item added." }
   } catch (error) {
     console.error(error)
     return { success: false, message: "Failed to add order item." }
+  }
+}
+
+export const updateOrderItemQuantityFn = async (
+  orderId: string,
+  itemId: string,
+  quantity: number
+) => {
+  try {
+    if (!orderId || !itemId) {
+      return { success: false, message: "Order item is required." }
+    }
+    if (!Number.isInteger(quantity) || quantity < 0) {
+      return { success: false, message: "Quantity cannot be negative." }
+    }
+
+    const updateItemQuery =
+      quantity === 0
+        ? db
+            .delete(orderItem)
+            .where(
+              and(eq(orderItem.id, itemId), eq(orderItem.orderId, orderId))
+            )
+        : db
+            .update(orderItem)
+            .set({
+              quantity,
+              lineTotal: sql`ROUND(${quantity} * ${orderItem.unitPrice})`,
+            })
+            .where(
+              and(eq(orderItem.id, itemId), eq(orderItem.orderId, orderId))
+            )
+    const updateOrderQuery = db
+      .update(order)
+      .set({
+        amount: sql`(
+          SELECT COALESCE(SUM(${orderItem.lineTotal}), 0)
+          FROM ${orderItem}
+          WHERE ${orderItem.orderId} = ${orderId}
+        )`,
+      })
+      .where(eq(order.id, orderId))
+
+    await db.batch([updateItemQuery, updateOrderQuery])
+
+    revalidatePath("/orders")
+    revalidatePath(`/orders/${orderId}`)
+    refresh()
+
+    return {
+      success: true,
+      quantity,
+      deleted: quantity === 0,
+      message: quantity === 0 ? "item removed." : "quantity updated.",
+    }
+  } catch (error) {
+    console.error(error)
+    return { success: false, message: "Failed to update quantity." }
   }
 }
 
@@ -300,6 +353,9 @@ export const getVehiclesNamesFn = async () => {
 export const deleteOrderFn = async (orderId: string) => {
   try {
     await db.delete(order).where(eq(order.id, orderId))
+
+    revalidatePath("/orders")
+    refresh()
 
     return { success: true, message: "Order deleted" }
   } catch (error) {

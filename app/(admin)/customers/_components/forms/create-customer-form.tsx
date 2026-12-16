@@ -30,7 +30,6 @@ import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 import { Textarea } from "@/components/ui/textarea"
 import { createCustomerFn } from "@/server/customer"
-import { useRouter } from "next/navigation"
 
 const formSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -41,7 +40,6 @@ const formSchema = z.object({
 
 export function CreateCustomerForm() {
   const [open, setOpen] = React.useState(false)
-  const router = useRouter()
   const isMobile = useIsMobile()
 
   const form = useForm({
@@ -62,7 +60,6 @@ export function CreateCustomerForm() {
 
         if (response.success) {
           form.reset()
-          router.refresh()
           toast.add({
             type: "success",
             description: `${value.name} ${response.message}`,
@@ -89,7 +86,10 @@ export function CreateCustomerForm() {
     >
       <DrawerTrigger
         render={
-          <Button size={`${isMobile ? "icon-sm" : "default"}`} variant="outline">
+          <Button
+            size={`${isMobile ? "icon-sm" : "default"}`}
+            variant="outline"
+          >
             <UserPlus />
             <span className="hidden sm:inline-flex">Add Customer</span>
           </Button>

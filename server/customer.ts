@@ -7,6 +7,7 @@ import {
   InsertCustomer,
 } from "@/lib/db/schema"
 import { eq } from "drizzle-orm"
+import { revalidatePath, refresh } from "next/cache"
 
 export const getCustomersFn = async () => {
   const response = await db.select().from(customers)
@@ -16,6 +17,8 @@ export const getCustomersFn = async () => {
 export const createCustomerFn = async (customerData: InsertCustomer) => {
   try {
     await db.insert(customers).values(customerData)
+    revalidatePath("/customers")
+    refresh()
     return { success: true, message: "created." }
   } catch (error) {
     console.error(error)
@@ -47,7 +50,10 @@ export const editCustomerFn = async (
       .update(customers)
       .set(customer)
       .where(eq(customers.id, customer.id))
-    return { succes: true, message: "has been updated" }
+    revalidatePath("/customers")
+    revalidatePath(`/customers/${customer.id}`)
+    refresh()
+    return { success: true, message: "has been updated" }
   } catch (error) {
     const e = error as Error
     return { success: false, message: e.message || "Failed to update customer" }
@@ -57,7 +63,9 @@ export const editCustomerFn = async (
 export const deleteCustomerFn = async (id: string) => {
   try {
     await db.delete(customers).where(eq(customers.id, id))
-    return {success: true, message: "deleted."}
+    revalidatePath("/customers")
+    refresh()
+    return { success: true, message: "deleted." }
   } catch (error) {
     console.log(error)
     return { success: false, message: "Failed to delete customer" }

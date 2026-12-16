@@ -4,6 +4,7 @@ import { Separator } from "@/components/ui/separator"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 import { formatRupiah } from "@/lib/utils"
+import { DataTable } from "../orders/_components/data-table"
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -16,6 +17,7 @@ export default async function Page() {
   })
 
   const orders = await getOrdersFn()
+  const recentOrders = orders.filter((order) => !order.isCompleted)
   const totalOrderAmount = orders.reduce((total, order) => {
     const amount = Number(order.amount)
     return total + (Number.isFinite(amount) ? amount : 0)
@@ -185,6 +187,14 @@ export default async function Page() {
             </span>
             <span className="ml-2 text-muted-foreground">from last week</span>
           </div>
+        </div>
+      </div>
+      <div className="mt-14">
+        <h2 className="text-base/7 font-semibold sm:text-sm/6">
+          Recent orders
+        </h2>
+        <div className="mt-4">
+          <DataTable orders={recentOrders} />
         </div>
       </div>
     </div>

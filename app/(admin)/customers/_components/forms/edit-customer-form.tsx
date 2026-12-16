@@ -74,7 +74,6 @@ export function EditCustomerForm({ customer }: EditCustomerProps) {
           })
 
           if (response.message) {
-            router.refresh()
             toast.add({
               type: "success",
               description: `${customer.name} ${response.message}`,

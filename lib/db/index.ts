@@ -1,4 +1,7 @@
-import { drizzle } from 'drizzle-orm/neon-http';
-import { relations } from "./relations";
+import { neon } from "@neondatabase/serverless"
+import { drizzle } from "drizzle-orm/neon-http"
+import { relations } from "./relations"
 
-export const db = drizzle(process.env.DATABASE_URL!, {relations});
+const client = neon(process.env.DATABASE_URL!)
+
+export const db = drizzle({ client, relations })

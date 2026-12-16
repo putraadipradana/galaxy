@@ -48,7 +48,6 @@ export function OrderDeleteMenuItem({ orderId }: OrderDeleteMenuProps) {
         })
       }
       router.push("/orders")
-      router.refresh()
     } catch (error) {
       console.log(error)
     } finally {

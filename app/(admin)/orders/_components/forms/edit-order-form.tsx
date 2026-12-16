@@ -27,7 +27,6 @@ import {
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
-import { useRouter } from "next/navigation"
 import { createOrderFn } from "@/server/order"
 import {
   Select,
@@ -71,7 +70,6 @@ export function generateOrderNumber(index = 1): string {
 
 export function CreateOrderForm({ customers, vehicles }: CreateOrderFormProps) {
   const [open, setOpen] = React.useState(false)
-  const router = useRouter()
   const isMobile = useIsMobile()
   const form = useForm({
     defaultValues: {
@@ -92,7 +90,6 @@ export function CreateOrderForm({ customers, vehicles }: CreateOrderFormProps) {
 
         if (response.success) {
           form.reset()
-          router.refresh()
           toast.add({
             type: "success",
             description: `${response.orderNumber} ${response.message}`,
