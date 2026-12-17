@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f31b4110-2b9f-41b8-8616-676dd4490d35",
+  "prevIds": [
+    "e282d5c4-f2e1-4e2c-b19a-7cc136e977bc"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payment_link",
+        "token_ciphertext"
+      ],
+      "writes": [
+        "s|col|public.payment_link.token_ciphertext",
+        "n|col|public.payment_link.token_ciphertext",
+        "e|col|public.payment_link.token_ciphertext"
+      ],
+      "reads": [
+        "n|tbl|public.payment_link",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "token_ciphertext",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

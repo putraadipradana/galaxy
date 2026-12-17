@@ -1,0 +1,1 @@
+ALTER TABLE "payment_link" ADD COLUMN "token_ciphertext" text;

@@ -9,7 +9,6 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const products = await getProductsFn()
-  console.log(products)
   return (
     <div className="mt-6">
       <div className="space-y-10">

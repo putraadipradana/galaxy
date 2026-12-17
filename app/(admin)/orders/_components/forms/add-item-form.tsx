@@ -51,7 +51,6 @@ interface Product {
 }
 
 interface AddItemFormProps {
-  orderStatus: boolean | undefined
   orderId: string
   products: Product[]
 }
@@ -62,11 +61,7 @@ const formSchema = z.object({
   unitPrice: z.string().min(1, "Unit price is required"),
 })
 
-export function AddItemForm({
-  orderStatus,
-  orderId,
-  products,
-}: AddItemFormProps) {
+export function AddItemForm({ orderId, products }: AddItemFormProps) {
   const [open, setOpen] = React.useState(false)
   const isMobile = useIsMobile()
 
@@ -125,127 +120,95 @@ export function AddItemForm({
   }
 
   return (
-    <Drawer
-      open={open}
-      onOpenChange={setOpen}
-      showSwipeHandle={isMobile}
-      swipeDirection={isMobile ? "down" : "right"}
-    >
-      <DrawerTrigger
-        render={
-          <Button
-            size={isMobile ? "icon-sm" : "default"}
-            variant="outline"
-            disabled={orderStatus}
-          >
-            <Plus />
-            <span className="hidden sm:inline-flex">Add Item</span>
-          </Button>
-        }
-      />
-      <DrawerContent className="rounded-none!">
-        <DrawerHeader>
-          <DrawerTitle>Add Item</DrawerTitle>
-          <DrawerDescription>
-            Add a product and quantity to this order.
-          </DrawerDescription>
-        </DrawerHeader>
-        <div className="flex-1 overflow-y-auto p-4">
-          <form
-            id="add-order-item-form"
-            onSubmit={(event) => {
-              event.preventDefault()
-              form.handleSubmit()
-            }}
-          >
-            <FieldGroup>
-              <form.Field
-                name="productId"
-                children={(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Product</FieldLabel>
-                      <Select
-                        items={products.map((product) => ({
-                          label: `${product.name} (${product.sku})`,
-                          value: product.id,
-                        }))}
-                        onValueChange={(value) => {
-                          const productId = value ?? ""
-                          selectProduct(productId, (price) =>
-                            form.setFieldValue("unitPrice", price)
-                          )
-                        }}
-                        value={field.state.value}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select product" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            {products.map((product) => (
-                              <SelectItem key={product.id} value={product.id}>
-                                {product.name} ({product.sku})
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
-                    </Field>
-                  )
-                }}
-              />
-              <form.Field
-                name="quantity"
-                children={(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Quantity</FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        type="number"
-                        min="1"
-                        step="1"
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) =>
-                          field.handleChange(event.target.value)
-                        }
-                        aria-invalid={isInvalid}
-                        autoComplete="off"
-                      />
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
-                    </Field>
-                  )
-                }}
-              />
-              <form.Field
-                name="unitPrice"
-                children={(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Unit Price</FieldLabel>
-                      <InputGroup>
-                        <InputGroupAddon>
-                          <InputGroupText>Rp</InputGroupText>
-                        </InputGroupAddon>
-                        <InputGroupInput
+    <>
+      <Drawer
+        open={open}
+        onOpenChange={setOpen}
+        showSwipeHandle={isMobile}
+        swipeDirection={isMobile ? "down" : "right"}
+      >
+        <DrawerTrigger
+          render={
+            <Button
+              size={isMobile ? "icon-sm" : "default"}
+              variant="outline"
+              onClick={() => setOpen(true)}
+            >
+              <Plus />
+              <span className="hidden sm:inline-flex">Add Item</span>
+            </Button>
+          }
+        />
+        <DrawerContent className="rounded-none!">
+          <DrawerHeader>
+            <DrawerTitle>Add Item</DrawerTitle>
+            <DrawerDescription>
+              Add a product and quantity to this order.
+            </DrawerDescription>
+          </DrawerHeader>
+          <div className="flex-1 overflow-y-auto p-4">
+            <form
+              id="add-order-item-form"
+              onSubmit={(event) => {
+                event.preventDefault()
+                form.handleSubmit()
+              }}
+            >
+              <FieldGroup>
+                <form.Field
+                  name="productId"
+                  children={(field) => {
+                    const isInvalid =
+                      field.state.meta.isTouched && !field.state.meta.isValid
+                    return (
+                      <Field data-invalid={isInvalid}>
+                        <FieldLabel htmlFor={field.name}>Product</FieldLabel>
+                        <Select
+                          items={products.map((product) => ({
+                            label: `${product.name} (${product.sku})`,
+                            value: product.id,
+                          }))}
+                          onValueChange={(value) => {
+                            const productId = value ?? ""
+                            selectProduct(productId, (price) =>
+                              form.setFieldValue("unitPrice", price)
+                            )
+                          }}
+                          value={field.state.value}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select product" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectGroup>
+                              {products.map((product) => (
+                                <SelectItem key={product.id} value={product.id}>
+                                  {product.name} ({product.sku})
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                        {isInvalid && (
+                          <FieldError errors={field.state.meta.errors} />
+                        )}
+                      </Field>
+                    )
+                  }}
+                />
+                <form.Field
+                  name="quantity"
+                  children={(field) => {
+                    const isInvalid =
+                      field.state.meta.isTouched && !field.state.meta.isValid
+                    return (
+                      <Field data-invalid={isInvalid}>
+                        <FieldLabel htmlFor={field.name}>Quantity</FieldLabel>
+                        <Input
                           id={field.name}
                           name={field.name}
                           type="number"
-                          min="0"
+                          min="1"
                           step="1"
                           value={field.state.value}
                           onBlur={field.handleBlur}
@@ -255,54 +218,90 @@ export function AddItemForm({
                           aria-invalid={isInvalid}
                           autoComplete="off"
                         />
-                      </InputGroup>
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
-                    </Field>
-                  )
-                }}
-              />
-              <form.Subscribe
-                selector={(state) => [
-                  state.values.quantity,
-                  state.values.unitPrice,
-                ]}
-                children={([quantity, unitPrice]) => {
-                  const total = Number(quantity) * Number(unitPrice)
-                  return (
-                    <div className="flex items-center justify-between border-t pt-4">
-                      <span className="text-muted-foreground">Line Total</span>
-                      <span className="font-semibold">
-                        {formatRupiah(Number.isFinite(total) ? total : 0)}
-                      </span>
-                    </div>
-                  )
-                }}
-              />
-            </FieldGroup>
-          </form>
-        </div>
-        <DrawerFooter>
-          <form.Subscribe
-            selector={(state) => [state.canSubmit, state.isSubmitting]}
-            children={([canSubmit, isSubmitting]) => (
-              <>
-                <Button
-                  type="submit"
-                  form="add-order-item-form"
-                  disabled={!canSubmit || isSubmitting}
-                >
-                  {isSubmitting ? <Spinner /> : "Add Item"}
-                </Button>
-                <DrawerClose
-                  render={<Button variant="outline">Cancel</Button>}
+                        {isInvalid && (
+                          <FieldError errors={field.state.meta.errors} />
+                        )}
+                      </Field>
+                    )
+                  }}
                 />
-              </>
-            )}
-          />
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+                <form.Field
+                  name="unitPrice"
+                  children={(field) => {
+                    const isInvalid =
+                      field.state.meta.isTouched && !field.state.meta.isValid
+                    return (
+                      <Field data-invalid={isInvalid}>
+                        <FieldLabel htmlFor={field.name}>Unit Price</FieldLabel>
+                        <InputGroup>
+                          <InputGroupAddon>
+                            <InputGroupText>Rp</InputGroupText>
+                          </InputGroupAddon>
+                          <InputGroupInput
+                            id={field.name}
+                            name={field.name}
+                            type="number"
+                            min="0"
+                            step="1"
+                            value={field.state.value}
+                            onBlur={field.handleBlur}
+                            onChange={(event) =>
+                              field.handleChange(event.target.value)
+                            }
+                            aria-invalid={isInvalid}
+                            autoComplete="off"
+                          />
+                        </InputGroup>
+                        {isInvalid && (
+                          <FieldError errors={field.state.meta.errors} />
+                        )}
+                      </Field>
+                    )
+                  }}
+                />
+                <form.Subscribe
+                  selector={(state) => [
+                    state.values.quantity,
+                    state.values.unitPrice,
+                  ]}
+                  children={([quantity, unitPrice]) => {
+                    const total = Number(quantity) * Number(unitPrice)
+                    return (
+                      <div className="flex items-center justify-between border-t pt-4">
+                        <span className="text-muted-foreground">
+                          Line Total
+                        </span>
+                        <span className="font-semibold">
+                          {formatRupiah(Number.isFinite(total) ? total : 0)}
+                        </span>
+                      </div>
+                    )
+                  }}
+                />
+              </FieldGroup>
+            </form>
+          </div>
+          <DrawerFooter>
+            <form.Subscribe
+              selector={(state) => [state.canSubmit, state.isSubmitting]}
+              children={([canSubmit, isSubmitting]) => (
+                <>
+                  <Button
+                    type="submit"
+                    form="add-order-item-form"
+                    disabled={!canSubmit || isSubmitting}
+                  >
+                    {isSubmitting ? <Spinner /> : "Add Item"}
+                  </Button>
+                  <DrawerClose
+                    render={<Button variant="outline">Cancel</Button>}
+                  />
+                </>
+              )}
+            />
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    </>
   )
 }

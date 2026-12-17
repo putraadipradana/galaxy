@@ -1,5 +1,6 @@
 import { Metadata } from "next"
 import { DataTable } from "./_components/data-table"
+import { getOrdersPaymentStates } from "@/lib/payments"
 import {
   getCustomersNamesFn,
   getOrdersFn,
@@ -12,8 +13,15 @@ export const metadata: Metadata = {
   description: "Orders page",
 }
 
+export const dynamic = "force-dynamic"
+
 export default async function Page() {
   const orders = await getOrdersFn()
+  const paymentStates = await getOrdersPaymentStates(orders)
+  const rows = orders.map((order) => ({
+    ...order,
+    paymentState: paymentStates.get(order.id) ?? null,
+  }))
   const customers = await getCustomersNamesFn()
   const vehicles = await getVehiclesNamesFn()
 
@@ -27,7 +35,7 @@ export default async function Page() {
           <CreateOrderForm customers={customers} vehicles={vehicles} />
         </div>
         <div>
-          <DataTable orders={orders} />
+          <DataTable orders={rows} />
         </div>
       </div>
     </div>

@@ -1,13 +1,16 @@
 import { sql } from "drizzle-orm"
 import {
   boolean,
+  check,
   index,
   integer,
   numeric,
+  pgEnum,
   pgTable,
   text,
   timestamp,
   uniqueIndex,
+  uuid,
   varchar,
 } from "drizzle-orm/pg-core"
 
@@ -127,6 +130,108 @@ export const order = pgTable(
 export type InsertOrder = typeof order.$inferInsert
 export type Order = typeof order.$inferSelect
 
+export const paymentLink = pgTable(
+  "payment_link",
+  {
+    id: text("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => order.id, { onDelete: "cascade" }),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    tokenCiphertext: text("token_ciphertext"),
+    amount: numeric("amount", { precision: 18, scale: 0 }).notNull(),
+    createdByUserId: text("created_by_user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    expiresAt: timestamp("expires_at").notNull(),
+    revokedAt: timestamp("revoked_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("payment_link_order_id_idx").on(table.orderId)]
+)
+
+export type InsertPaymentLink = typeof paymentLink.$inferInsert
+export type PaymentLink = typeof paymentLink.$inferSelect
+
+export const paymentAttempt = pgTable(
+  "payment_attempt",
+  {
+    id: text("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => order.id, { onDelete: "cascade" }),
+    paymentLinkId: text("payment_link_id").references(() => paymentLink.id, {
+      onDelete: "set null",
+    }),
+    providerOrderId: varchar("provider_order_id", { length: 255 })
+      .notNull()
+      .unique(),
+    providerTransactionId: varchar("provider_transaction_id", {
+      length: 255,
+    }).unique(),
+    amount: numeric("amount", { precision: 18, scale: 0 }).notNull(),
+    status: varchar("status", { length: 32 }).notNull().default("initiating"),
+    snapToken: text("snap_token"),
+    redirectUrl: text("redirect_url"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("payment_attempt_order_id_idx").on(table.orderId),
+    uniqueIndex("payment_attempt_active_order_idx")
+      .on(table.orderId)
+      .where(sql`${table.status} in ('initiating', 'pending')`),
+  ]
+)
+
+export type InsertPaymentAttempt = typeof paymentAttempt.$inferInsert
+export type PaymentAttempt = typeof paymentAttempt.$inferSelect
+
+export const notification = pgTable(
+  "notification",
+  {
+    id: text("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => order.id, { onDelete: "cascade" }),
+    paymentAttemptId: text("payment_attempt_id")
+      .notNull()
+      .references(() => paymentAttempt.id, { onDelete: "cascade" }),
+    type: varchar("type", { length: 50 }).notNull(),
+    title: varchar("title", { length: 255 }).notNull(),
+    message: text("message").notNull(),
+    href: text("href").notNull(),
+    readAt: timestamp("read_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("notification_user_read_created_idx").on(
+      table.userId,
+      table.readAt,
+      table.createdAt
+    ),
+    uniqueIndex("notification_payment_attempt_type_idx").on(
+      table.paymentAttemptId,
+      table.type
+    ),
+  ]
+)
+
+export type InsertNotification = typeof notification.$inferInsert
+export type Notification = typeof notification.$inferSelect
+
 export const product = pgTable(
   "product",
   {
@@ -221,9 +326,38 @@ export const series = pgTable("series", {
     .notNull(),
 })
 
+export const transactionType = pgEnum("transaction_type", ["income", "expense"])
+
+export const transactions = pgTable(
+  "transactions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    type: transactionType("type").notNull(),
+    amount: numeric("amount", { precision: 14, scale: 2 }).notNull(),
+    description: text("description"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    index("transactions_type_idx").on(t.type),
+    check("transactions_amount_positive", sql`${t.amount} > 0`),
+  ]
+)
+
+export type InsertTransaction = typeof transactions.$inferInsert
+export type Transaction = typeof transactions.$inferSelect
+
 export const schema = {
   customer,
   order,
+  paymentLink,
+  paymentAttempt,
+  notification,
   product,
   orderItem,
   vehicle,
@@ -233,4 +367,5 @@ export const schema = {
   account,
   session,
   verification,
+  transactions,
 }

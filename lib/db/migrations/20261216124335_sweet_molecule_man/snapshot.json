@@ -1,0 +1,745 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0d61427f-eb91-440f-8f33-e4c3742b7155",
+  "prevIds": [
+    "8c168366-7a3a-4598-9de3-3196650fc250"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "payment_attempt"
+      ],
+      "writes": [
+        "s|tbl|public.payment_attempt",
+        "n|tbl|public.payment_attempt",
+        "e|tbl|public.payment_attempt",
+        "n|rel|public.payment_attempt",
+        "n|type|public.payment_attempt",
+        "n|rel|public.payment_attempt_pkey",
+        "n|rel|public.payment_attempt_provider_order_id_key",
+        "n|rel|public.payment_attempt_provider_transaction_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "payment_link"
+      ],
+      "writes": [
+        "s|tbl|public.payment_link",
+        "n|tbl|public.payment_link",
+        "e|tbl|public.payment_link",
+        "n|rel|public.payment_link",
+        "n|type|public.payment_link",
+        "n|rel|public.payment_link_pkey",
+        "n|rel|public.payment_link_token_hash_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payment_attempt",
+        "payment_attempt_order_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.payment_attempt_order_id_idx",
+        "n|idx|public.payment_attempt_order_id_idx",
+        "e|idx|public.payment_attempt_order_id_idx",
+        "n|rel|public.payment_attempt_order_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payment_attempt",
+        "n|sch|public",
+        "n|col|public.payment_attempt.order_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payment_attempt",
+        "payment_attempt_active_order_idx"
+      ],
+      "writes": [
+        "s|idx|public.payment_attempt_active_order_idx",
+        "n|idx|public.payment_attempt_active_order_idx",
+        "e|idx|public.payment_attempt_active_order_idx",
+        "n|rel|public.payment_attempt_active_order_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payment_attempt",
+        "n|sch|public",
+        "n|col|public.payment_attempt.order_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payment_link",
+        "payment_link_order_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.payment_link_order_id_idx",
+        "n|idx|public.payment_link_order_id_idx",
+        "e|idx|public.payment_link_order_id_idx",
+        "n|rel|public.payment_link_order_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payment_link",
+        "n|sch|public",
+        "n|col|public.payment_link.order_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payment_attempt"
+      ],
+      "writes": [
+        "s|fk|public.payment_attempt.payment_attempt_order_id_order_id_fkey",
+        "n|fk|public.payment_attempt.payment_attempt_order_id_order_id_fkey",
+        "e|fk|public.payment_attempt.payment_attempt_order_id_order_id_fkey",
+        "n|con|public.payment_attempt.payment_attempt_order_id_order_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payment_attempt",
+        "n|sch|public",
+        "n|tbl|public.order",
+        "n|sch|public",
+        "n|col|public.payment_attempt.order_id",
+        "n|col|public.order.id",
+        "e|uniqueness|public.order.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payment_attempt"
+      ],
+      "writes": [
+        "s|fk|public.payment_attempt.payment_attempt_payment_link_id_payment_link_id_fkey",
+        "n|fk|public.payment_attempt.payment_attempt_payment_link_id_payment_link_id_fkey",
+        "e|fk|public.payment_attempt.payment_attempt_payment_link_id_payment_link_id_fkey",
+        "n|con|public.payment_attempt.payment_attempt_payment_link_id_payment_link_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payment_attempt",
+        "n|sch|public",
+        "n|tbl|public.payment_link",
+        "n|sch|public",
+        "n|col|public.payment_attempt.payment_link_id",
+        "n|col|public.payment_link.id",
+        "e|uniqueness|public.payment_link.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payment_link"
+      ],
+      "writes": [
+        "s|fk|public.payment_link.payment_link_order_id_order_id_fkey",
+        "n|fk|public.payment_link.payment_link_order_id_order_id_fkey",
+        "e|fk|public.payment_link.payment_link_order_id_order_id_fkey",
+        "n|con|public.payment_link.payment_link_order_id_order_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payment_link",
+        "n|sch|public",
+        "n|tbl|public.order",
+        "n|sch|public",
+        "n|col|public.payment_link.order_id",
+        "n|col|public.order.id",
+        "e|uniqueness|public.order.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payment_link"
+      ],
+      "writes": [
+        "s|fk|public.payment_link.payment_link_created_by_user_id_user_id_fkey",
+        "n|fk|public.payment_link.payment_link_created_by_user_id_user_id_fkey",
+        "e|fk|public.payment_link.payment_link_created_by_user_id_user_id_fkey",
+        "n|con|public.payment_link.payment_link_created_by_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payment_link",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.payment_link.created_by_user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "payment_attempt",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "payment_link",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "order_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "payment_link_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "provider_order_id",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "provider_transaction_id",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "amount",
+        "type": "numeric(18,0)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "status",
+        "type": "varchar(32)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'initiating'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "snap_token",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "redirect_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "order_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "token_hash",
+        "type": "varchar(64)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "amount",
+        "type": "numeric(18,0)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "created_by_user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "expires_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "revoked_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "payment_attempt_order_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "order_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "payment_attempt_active_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "order_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" in ('initiating', 'pending')",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "payment_link_order_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "order_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "payment_attempt_order_id_order_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "order_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "order",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "payment_attempt_payment_link_id_payment_link_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "payment_link_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "payment_link",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "payment_link_order_id_order_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "order_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "order",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "payment_link_created_by_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "payment_attempt_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "payment_link_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "payment_attempt_provider_order_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "provider_order_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_attempt",
+        "name": "payment_attempt_provider_transaction_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "provider_transaction_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payment_link",
+        "name": "payment_link_token_hash_key",
+        "nameExplicit": false,
+        "columns": [
+          "token_hash"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

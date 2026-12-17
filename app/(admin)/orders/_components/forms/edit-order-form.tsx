@@ -15,7 +15,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
-import { FilePlus } from "lucide-react"
+import { FilePen } from "lucide-react"
 import { z } from "zod"
 import { useForm } from "@tanstack/react-form"
 import {
@@ -27,7 +27,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
-import { createOrderFn } from "@/server/order"
+import { updateOrderFn } from "@/server/order"
 import {
   Select,
   SelectContent,
@@ -37,72 +37,65 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-interface CreateOrderFormProps {
+interface EditOrderFormProps {
+  order: {
+    id: string
+    customerId: string
+    vehicleId: string
+    plateNumber: string
+  }
   customers: {
     id: string
     name: string
   }[]
   vehicles: {
     id: string
-    manufacturer: {
-      name: string
-    } | null
-    series: {
-      name: string
-    } | null
+    manufacturer: { name: string } | null
+    series: { name: string } | null
   }[]
 }
 
 const formSchema = z.object({
-  orderNumber: z.string().min(1, "Order number is required"),
   customerId: z.string().min(1, "Customer is required"),
   vehicleId: z.string().min(1, "Vehicle is required"),
   plateNumber: z.string().min(1, "Plate number is required"),
-  amount: z.string().min(1),
 })
 
-export function generateOrderNumber(index = 1): string {
-  const now = new Date()
-  const year = String(now.getFullYear()).slice(-2)
-  const month = String(now.getMonth() + 1).padStart(2, "0")
-  return `${year}${month}${String(index).padStart(3, "0")}`
-}
-
-export function CreateOrderForm({ customers, vehicles }: CreateOrderFormProps) {
+export function EditOrderForm({
+  order,
+  customers,
+  vehicles,
+}: EditOrderFormProps) {
   const [open, setOpen] = React.useState(false)
   const isMobile = useIsMobile()
+
   const form = useForm({
     defaultValues: {
-      orderNumber: generateOrderNumber(),
-      customerId: "",
-      vehicleId: "",
-      plateNumber: "",
-      amount: "0",
+      customerId: order.customerId,
+      vehicleId: order.vehicleId,
+      plateNumber: order.plateNumber,
     },
     validators: {
       onSubmit: formSchema,
     },
     onSubmit: async ({ value }: { value: z.infer<typeof formSchema> }) => {
       try {
-        const response = await createOrderFn({
-          ...value,
+        const response = await updateOrderFn({
+          orderId: order.id,
+          customerId: value.customerId,
+          vehicleId: value.vehicleId,
+          plateNumber: value.plateNumber,
         })
 
         if (response.success) {
-          form.reset()
-          toast.add({
-            type: "success",
-            description: `${response.orderNumber} ${response.message}`,
-          })
+          toast.add({ type: "success", description: response.message })
           setOpen(false)
         } else {
-          toast.add({
-            type: "error",
-            description: response.message,
-          })
+          toast.add({ type: "error", description: response.message })
         }
       } catch (error) {
         console.error(error)
+        toast.add({ type: "error", description: "Failed to update order." })
       }
     },
   })
@@ -116,25 +109,22 @@ export function CreateOrderForm({ customers, vehicles }: CreateOrderFormProps) {
     >
       <DrawerTrigger
         render={
-          <Button
-            size={`${isMobile ? "icon-sm" : "default"}`}
-            variant="outline"
-          >
-            <FilePlus />
-            <span className="hidden sm:inline-flex">Create Order</span>
+          <Button size={isMobile ? "icon-sm" : "default"} variant="outline">
+            <FilePen />
+            <span className="hidden sm:inline-flex">Edit Order</span>
           </Button>
         }
       />
       <DrawerContent className="rounded-none!">
         <DrawerHeader>
-          <DrawerTitle>Create Order</DrawerTitle>
+          <DrawerTitle>Edit Order</DrawerTitle>
           <DrawerDescription>
-            Please fill out the form below to create a new order.
+            Update the customer, vehicle, and plate number for this order.
           </DrawerDescription>
         </DrawerHeader>
         <div className="flex-1 overflow-y-auto p-4">
           <form
-            id="create-order-form"
+            id="edit-order-form"
             onSubmit={(e) => {
               e.preventDefault()
               form.handleSubmit()
@@ -255,10 +245,10 @@ export function CreateOrderForm({ customers, vehicles }: CreateOrderFormProps) {
               <>
                 <Button
                   type="submit"
-                  form="create-order-form"
+                  form="edit-order-form"
                   disabled={!canSubmit}
                 >
-                  {isSubmitting ? <Spinner /> : "Create Order"}
+                  {isSubmitting ? <Spinner /> : "Save Changes"}
                 </Button>
                 <DrawerClose
                   render={<Button variant="outline">Cancel</Button>}

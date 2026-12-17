@@ -32,7 +32,7 @@ export const signUpUserFn = async (
       },
     })
 
-    return { succes: true, message: "Signed up" }
+    return { success: true, message: "Signed up" }
   } catch (error) {
     const e = error as Error
     return { success: false, message: e.message || "Failed to sign you up!" }

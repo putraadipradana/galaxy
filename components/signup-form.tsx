@@ -48,7 +48,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
             value.password
           )
 
-          if (response.succes) {
+          if (response.success) {
             toast.add({
               title: "Auth",
               description: `${response.message}`,

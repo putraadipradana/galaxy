@@ -16,13 +16,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command"
-import {
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "./ui/sidebar"
+import { SidebarMenuButton } from "./ui/sidebar"
 import { Spinner } from "./ui/spinner"
 
 export function DashboardCommandWindow() {
@@ -75,26 +69,15 @@ export function DashboardCommandWindow() {
 
   return (
     <div>
-      <SidebarGroup>
-        <SidebarGroupContent>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                render={
-                  <button
-                    className="cursor-pointer"
-                    onClick={() => setOpen(true)}
-                  />
-                }
-              >
-                <Search />
-                <span>Search</span>
-                <CommandShortcut>⌘K</CommandShortcut>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
+      <SidebarMenuButton
+        render={
+          <button className="cursor-pointer" onClick={() => setOpen(true)} />
+        }
+      >
+        <Search />
+        <span>Search</span>
+        <CommandShortcut>⌘K</CommandShortcut>
+      </SidebarMenuButton>
       <CommandDialog
         className={`${!query.trim() && "pb-1"}`}
         open={open}

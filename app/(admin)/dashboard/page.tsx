@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 import { formatRupiah } from "@/lib/utils"
 import { DataTable } from "../orders/_components/data-table"
+import { getTransactionsFn } from "@/server/transaction"
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -17,6 +18,16 @@ export default async function Page() {
   })
 
   const orders = await getOrdersFn()
+  const transactions = await getTransactionsFn()
+  const transactionTotals = transactions.reduce(
+    (totals, transaction) => {
+      const amount = Number(transaction.amount)
+      if (transaction.type === "income") totals.income += amount
+      else totals.expense += amount
+      return totals
+    },
+    { income: 0, expense: 0 }
+  )
   const recentOrders = orders.filter((order) => !order.isCompleted)
   const totalOrderAmount = orders.reduce((total, order) => {
     const amount = Number(order.amount)
@@ -179,13 +190,10 @@ export default async function Page() {
           <Separator className="w-full" />
           <div className="mt-6 text-lg/6 font-medium sm:text-sm/6">Balance</div>
           <div className="mt-3 text-3xl/8 font-semibold sm:text-2xl/8">
-            {formatRupiah(102552)}
+            {formatRupiah(transactionTotals.income - transactionTotals.expense)}
           </div>
           <div className="mt-3 text-sm/6 sm:text-xs/6">
-            <span className="inline-flex items-center gap-x-1.5 rounded-md bg-pink-400/15 px-1.5 py-0.5 text-sm/5 font-medium text-pink-700 group-data-hover:bg-pink-400/25 sm:text-xs/5 dark:bg-pink-400/10 dark:text-pink-400 dark:group-data-hover:bg-pink-400/20 forced-colors:outline">
-              -2%
-            </span>
-            <span className="ml-2 text-muted-foreground">from last week</span>
+            <span className="text-muted-foreground">Income less expenses</span>
           </div>
         </div>
       </div>

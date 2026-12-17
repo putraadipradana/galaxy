@@ -20,7 +20,7 @@ import {
   Banknote,
   Settings,
 } from "lucide-react"
-import { DashboardCommandWindow } from "./dashboard-command-window"
+import { NavSecondary } from "./nav-secondary"
 
 const data = {
   user: {
@@ -80,7 +80,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={data.NavMenu} />
       </SidebarContent>
       <SidebarFooter>
-        <DashboardCommandWindow />
+        <NavSecondary />
         <NavUser />
       </SidebarFooter>
     </Sidebar>
